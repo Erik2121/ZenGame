@@ -2,37 +2,37 @@ import random
 
 import arcade
 
-# Miscare_Gravitatie
+# Movement and gravity
 Speed = 12
 Jump_Speed = 50
 Gravitatie = 5
 
-# Marime Fereatra
+# Window size
 VIEWPORT_MARGIN = 66
 WINDOW_WIDTH = 1280
 WINDOW_HEIGHT = 720
 
-# Marime Fereastra
+# Map size
 TILE_WIDTH_HEIGH = 70
 MAP_WIDTH = TILE_WIDTH_HEIGH * 50
 MAP_HEIGHT = TILE_WIDTH_HEIGH * 17
 
-# Definirea culorilor pentru stars
+# Star colors
 bg_star_color = arcade.make_transparent_color(arcade.color.WHITE, 95)
 fg_star_colors = [arcade.color.WHITE, arcade.color.BABY_BLUE, arcade.color.AQUA, arcade.color.BUFF,
                   arcade.color.ALIZARIN_CRIMSON]
 
 
 def create_starfield(shape_list, color=bg_star_color, random_color=False):
-    for i in range(300):  # 200 darab csillag
-        x = random.randint(-100, 5280)  # csillag x pozíciója 0-1280 között
-        y = random.randint(0, 720)  # csillag y pozíciója 0-720 között
-        w = random.randint(1, 3)  # csillag széllessége 1-3 pixel között
-        h = random.randint(1, 3)  # csillag magassága 1-3 pixel között
-        if random_color:  # Ha a random_color True,
-            color = random.choice(fg_star_colors)  # akkor véletlenszerűen kiválasztunk egy színt a fg_star_colors-ból
-        star = arcade.create_rectangle_filled(x, y, w, h, color)  # minden csillag egy kicsi négyszög lesz
-        shape_list.append(star)  # Itt adjuk hozzá a ShapeElementList-hez az új csillagot.
+    for i in range(300):  # 300 stars
+        x = random.randint(-100, 5280)  # star x position, between -100 and 5280
+        y = random.randint(0, 720)  # star y position, between 0 and 720
+        w = random.randint(1, 3)  # star width, 1-3 pixels
+        h = random.randint(1, 3)  # star height, 1-3 pixels
+        if random_color:  # If random_color is True,
+            color = random.choice(fg_star_colors)  # pick a random color from fg_star_colors
+        star = arcade.create_rectangle_filled(x, y, w, h, color)  # each star is a small rectangle
+        shape_list.append(star)  # Add the new star to the ShapeElementList.
 
 
 def spatiu_miscare(x, _min, _max):
@@ -44,8 +44,8 @@ class Player(arcade.Sprite):
         super().__init__(center_x=100, center_y=200)
         self.textures = []
 
-        self.textures.append(arcade.load_texture("caracter_sunete/robot.png"))
-        self.textures.append(arcade.load_texture("caracter_sunete/robot.png", flipped_horizontally=True))
+        self.textures.append(arcade.load_texture("images/robot.png"))
+        self.textures.append(arcade.load_texture("images/robot.png", flipped_horizontally=True))
         self.texture = self.textures[0]
 
     def update_texture(self):
@@ -63,7 +63,7 @@ class ZenGame(arcade.Window):
         self.platform = arcade.tilemap.process_layer(map, "platforma", use_spatial_hash=True)
         self.frum = arcade.tilemap.process_layer(map, "frum", use_spatial_hash=True)
         self.pct_int = arcade.tilemap.process_layer(map, "puncteinteractiune", use_spatial_hash=True)
-        # Puncte
+        # Points
         self.viata_minus = arcade.tilemap.process_layer(map, "viataminus", use_spatial_hash=True)
         self.plus5puncte = arcade.tilemap.process_layer(map, "plus5puncte", use_spatial_hash=True)
         self.plus1punct = arcade.tilemap.process_layer(map, "plus1punct", use_spatial_hash=True)
@@ -71,7 +71,7 @@ class ZenGame(arcade.Window):
         self.player = Player()
         self.miscare = arcade.PhysicsEnginePlatformer(self.player, self.platform, gravity_constant=Gravitatie,
                                                       ladders=self.ladders)
-        self.sunet_saritura = arcade.load_sound("caracter_sunete/jump5.wav")
+        self.sunet_saritura = arcade.load_sound("sounds/jump5.wav")
         self.view_left = 0
         self.view_bottom = 0
         width, height = self.get_size()
@@ -81,44 +81,44 @@ class ZenGame(arcade.Window):
         self.set_viewport(0, width, 0, height)
         self.minus_viata = 10
         self.puncte_ecran = 0
-        self.viata_minus_sunet = arcade.load_sound("caracter_sunete/hurt2.wav")
-        self.plus_puncte_sunet = arcade.load_sound("caracter_sunete/coin1.wav")
-        muzica_fundal = arcade.load_sound("caracter_sunete/funkyrobot.mp3")
+        self.viata_minus_sunet = arcade.load_sound("sounds/hurt2.wav")
+        self.plus_puncte_sunet = arcade.load_sound("sounds/coin1.wav")
+        muzica_fundal = arcade.load_sound("sounds/funkyrobot.mp3")
         arcade.play_sound(muzica_fundal, 0.8)
 
-        # Az első csillagmező, előtérben.
+        # First starfield, in the foreground.
         self.fg_stars1 = arcade.ShapeElementList()
         create_starfield(self.fg_stars1, random_color=True)
 
-        # Az második csillagmező, előtérben.
+        # Second starfield, in the foreground.
         self.fg_stars2 = arcade.ShapeElementList()
-        self.fg_stars2.center_y = 720  # Ezt az ablak tetejére helyezzük.
+        self.fg_stars2.center_y = 720  # Place it at the top of the window.
         create_starfield(self.fg_stars2, random_color=True)
 
-        # Az első csillagmező, háttérben.
+        # First starfield, in the background.
         self.bg_stars1 = arcade.ShapeElementList()
         create_starfield(self.bg_stars1)
 
-        # Az második csillagmező, háttérben.
+        # Second starfield, in the background.
         self.bg_stars2 = arcade.ShapeElementList()
-        self.bg_stars2.center_y = 720  # Ezt az ablak tetejére helyezzük.
+        self.bg_stars2.center_y = 720  # Place it at the top of the window.
         create_starfield(self.bg_stars2)
 
-        # Előtérben lévő csillagok mozgási sebessége.
+        # Movement speed of the foreground stars.
         self.fg_star_speed = 100
-        # Háttérben lévő csillagok mozgási sebessége.
+        # Movement speed of the background stars.
         self.bg_star_speed = 60
 
     def move_stars(self, dt):
-        # Minden frame-ben levonunk az előtérben lévő csillagmező y pozíziójából, 100 * dt értéket.
+        # Every frame, subtract 100 * dt from the y position of the foreground starfields.
         self.fg_stars1.center_y -= self.fg_star_speed * dt
         self.fg_stars2.center_y -= self.fg_star_speed * dt
 
-        # Minden frame-ben levonunk a háttérben lévő csillagmező y pozíziójából, 60 * dt értéket.
+        # Every frame, subtract 60 * dt from the y position of the background starfields.
         self.bg_stars1.center_y -= self.bg_star_speed * dt
         self.bg_stars2.center_y -= self.bg_star_speed * dt
 
-        # Ha bármelyik csillagmező y pozíciója kisseb mint -720, akkor a 720-as pozícióba (ablak teteje) helyezzük.
+        # If a starfield's y position drops below -720, move it back to 720 (top of the window).
         if self.fg_stars1.center_y < -720:
             self.fg_stars1.center_y = 720
         if self.fg_stars2.center_y < -720:
@@ -144,7 +144,7 @@ class ZenGame(arcade.Window):
                          arcade.color.YELLOW, font_size=20)
         
 
-        # Csillag batch-ok megrajzolása.
+        # Draw the star batches.
         self.fg_stars1.draw()
         self.fg_stars2.draw()
         self.bg_stars1.draw()
@@ -156,24 +156,24 @@ class ZenGame(arcade.Window):
         self.player.update_texture()
         self.player.center_x = spatiu_miscare(self.player.center_x, 30, MAP_WIDTH - TILE_WIDTH_HEIGH - 10)
         changed = False
-        # Scroll stanga
+        # Scroll left
         left_boundary = self.view_left + VIEWPORT_MARGIN
         if self.player.left < left_boundary:
             self.view_left -= left_boundary - self.player.left
             changed = True
-        # Scroll dreapta
+        # Scroll right
         right_boundary = self.view_left + WINDOW_WIDTH - VIEWPORT_MARGIN
         if self.player.right > right_boundary:
             self.view_left += self.player.right - right_boundary
             changed = True
 
-        # Scroll sus
+        # Scroll up
         top_boundary = self.view_bottom + WINDOW_HEIGHT - VIEWPORT_MARGIN
         if self.player.top > top_boundary:
             self.view_bottom += self.player.top - top_boundary
             changed = True
 
-        # Scroll jos
+        # Scroll down
         bottom_boundary = self.view_bottom + VIEWPORT_MARGIN
         if self.player.bottom < bottom_boundary:
             self.view_bottom -= bottom_boundary - self.player.bottom
